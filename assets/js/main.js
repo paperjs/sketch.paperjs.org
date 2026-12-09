@@ -2,6 +2,7 @@
 (function() {
 var VERSIONS = [
 	'prebuilt',
+	'1.0.0-rc.1',
 	'0.17.0',
 	'0.16.0',
 	'0.15.0',
@@ -102,11 +103,14 @@ function updateHash() {
 	);
 }
 
-var paperVersion = VERSIONS[1]; // the default.
+// The default is the latest release, without pre-releases such as 1.0.0-rc.1:
+var paperVersion = VERSIONS.filter(function(version) {
+	return /^[\d.]+$/.test(version);
+})[0];
 var hash = window.location.hash;
 if (hash) {
 	var match = hash.match(
-		/^#(?:V\/(prebuilt|local|[\d\.]+)\/S\/(.*)|[SZ]\/(.*)|T\/(.*))$/
+		/^#(?:V\/(prebuilt|local|[\d\.]+(?:-[\w\.]+)?)\/S\/(.*)|[SZ]\/(.*)|T\/(.*))$/
 	);
 	var error = false;
 	try {
@@ -206,8 +210,7 @@ function setup() {
 
 	// Import...
 
-	var Base = paper.Base,
-		PaperScope = paper.PaperScope,
+	var PaperScope = paper.PaperScope,
 		PaperScript = paper.PaperScript,
 		Item = paper.Item,
 		Path = paper.Path,
@@ -300,20 +303,17 @@ function setup() {
 		});
 
 		// Pinch-to-zoom
-		if (paper.DomEvent) {
-			canvas.on('wheel', function(event) {
-				var e = event.originalEvent,
-					view = scope.view,
-					offset = canvas.offset(),
-					point = view.viewToProject(
-						paper.DomEvent.getPoint(e).subtract(offset.left, offset.top)
-					), 
-					delta = e.deltaY || 0,
-					scale = 1 - delta / 100;
-				view.scale(scale, point);
-				return false;
-			});
-		}
+		canvas.on('wheel', function(event) {
+			var e = event.originalEvent,
+				view = scope.view,
+				offset = canvas.offset(),
+				point = view.viewToProject(new paper.Point(
+					e.pageX - offset.left, e.pageY - offset.top)),
+				delta = e.deltaY || 0,
+				scale = 1 - delta / 100;
+			view.scale(scale, point);
+			return false;
+		});
 
 		editor.commands.addCommands([{
 			name: 'execute',
@@ -502,8 +502,8 @@ function setup() {
 						for (var i = 0, l = value.length; i < l; i++)
 							walkAST(value[i], node);
 					} else if (value && typeof value === 'object') {
-						// We cannot use Base.isPlainObject() for these since
-						// Acorn.js uses its own internal prototypes now.
+						// Any object, as Acorn.js gives its nodes its own
+						// prototypes.
 						walkAST(value, node);
 					}
 				}
@@ -548,9 +548,8 @@ function setup() {
 		}
 
 		function evaluateCode() {
-			Base.each(Palette.instances, function(palette) {
-				palette.remove();
-			});
+			for (var key in Palette.instances)
+				Palette.instances[key].remove();
 			scope.setup(canvas[0]);
 			// Create an array of indices for breakpoints and pass it on.
 			var loc = document.location,
@@ -559,11 +558,17 @@ function setup() {
 			var code = preprocessCode(script.code, script.breakpoints);
 			localStorage[runningKey] = true;
 			try {
-				scope.execute(code, {
+				var options = {
 					url: url,
 					source: script.code,
 					sourceMaps: 'inline'
-				});
+				};
+				// Paper.js 1.0 runs scripts through PaperScript.execute():
+				if (scope.execute) {
+					scope.execute(code, options);
+				} else {
+					PaperScript.execute(code, scope, options);
+				}
 			} finally {
 				// Requested after the script's own first frame, so this only
 				// runs if that frame finishes too:
@@ -603,6 +608,11 @@ function setup() {
 				return;
 			// Override the console object with one that logs to our new console.
 
+			function isPlainObject(obj) {
+				var proto = Object.getPrototypeOf(obj);
+				return proto === Object.prototype || proto === null;
+			}
+
 			// Use ower own toString function that's smart about how to log things:
 			function toString(obj, indent, asValue) {
 				var type = typeof obj;
@@ -616,22 +626,22 @@ function setup() {
 					if (obj.toString !== Object.prototype.toString
 						&& obj.toString !== Array.prototype.toString) {
 						return obj.toString();
-					} else if (Base.isPlainObject(obj)) {
+					} else if (isPlainObject(obj)) {
 						if (indent != null)
 							indent += '  ';
 						return (indent ? '{\n' : '{')
-								+ Base.each(obj, function(value, key) {
-									this.push(indent + key + ': '
-											+ toString(value, indent, true));
-								}, []).join(indent != null ? ',\n' : ', ')
+								+ Object.keys(obj).map(function(key) {
+									return indent + key + ': '
+											+ toString(obj[key], indent, true);
+								}).join(indent != null ? ',\n' : ', ')
 								+ (indent
 									? '\n' + indent.substring(0, indent.length - 2)
 										+ '}'
 									: ' }');
 					} else if (typeof obj.length === 'number') {
-						return '[ ' + Base.each(obj, function(value, index) {
-							this[index] = toString(value, indent, true);
-						}, []).join(', ') + ' ]';
+						return '[ ' + Array.prototype.map.call(obj, function(value) {
+							return toString(value, indent, true);
+						}).join(', ') + ' ]';
 					}
 				}
 				return obj.toString();
@@ -644,9 +654,9 @@ function setup() {
 					func.apply(realConsole, args);
 				$('<div/>')
 					.addClass('line ' + action)
-					.text(Base.each(args, function(arg) {
-							this.push(toString(arg, ''));
-						}, []).join(' '))
+					.text(Array.prototype.map.call(args, function(arg) {
+							return toString(arg, '');
+						}).join(' '))
 					.appendTo(consoleContainer);
 				consoleContainer.scrollTop(consoleContainer.prop('scrollHeight'));
 			}
