@@ -2,7 +2,7 @@
 (function() {
 var VERSIONS = [
 	'prebuilt',
-	'1.0.0-rc.1',
+	'1.0.0-rc.2',
 	'0.17.0',
 	'0.16.0',
 	'0.15.0',
@@ -110,19 +110,21 @@ var paperVersion = VERSIONS.filter(function(version) {
 var hash = window.location.hash;
 if (hash) {
 	var match = hash.match(
-		/^#(?:V\/(prebuilt|local|[\d\.]+(?:-[\w\.]+)?)\/S\/(.*)|[SZ]\/(.*)|T\/(.*))$/
+		/^#(?:V\/(prebuilt|local|[\d\.]+(?:-[\w\.]+)?)(?:\/S\/(.*))?|[SZ]\/(.*)|T\/(.*))$/
 	);
 	var error = false;
 	try {
 		if (!match) {
 			error = true;
-		} else if (match[1]) { // /V($1)/S($2)
+		} else if (match[1]) { // /V($1), optionally with /S($2)
 			paperVersion = match[1];
-			script = JSON.parse(decode(match[2]));
+			if (match[2]) {
+				script = JSON.parse(decode(match[2]));
+			}
 		} else if (match[3]) { // /[SZ]($3)
 			script = JSON.parse(decode(match[3]));
 		} else if (match[4]) { // /T($4)
-			script.code = decode(string) || '';
+			script.code = decode(match[4]) || '';
 		}
 	} catch (e) {
 		error = true;
