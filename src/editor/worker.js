@@ -28,8 +28,9 @@ const methods = {
       const path = getPath(url)
       if (!(path in declarations)) {
         declarations[path] = ''
-        const response = await fetch(url)
-        if (response.ok) {
+        // Go on without the files that fail to load, also if offline:
+        const response = await fetch(url).catch(() => null)
+        if (response?.ok) {
           const text = declarations[path] = await response.text()
           const { importedFiles, referencedFiles } = ts.preProcessFile(text)
           await Promise.all(

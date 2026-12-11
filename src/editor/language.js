@@ -146,8 +146,10 @@ export class Language {
   }
 
   async hover(view, offset) {
+    const { doc } = view.state
     const info = await this.query(view.state, 'getHover', offset)
-    return info && {
+    // The range is only valid if the code hasn't changed while waiting:
+    return info && view.state.doc === doc && {
       pos: info.from,
       end: info.to,
       create: () => ({ dom: createDocumentation(info) })
@@ -184,6 +186,13 @@ function signatureHelp(language) {
     create: () => null,
 
     update(tooltip, transaction) {
+      if (tooltip && transaction.docChanged) {
+        // Keep the position inside the code until the help is updated:
+        tooltip = {
+          ...tooltip,
+          pos: transaction.changes.mapPos(tooltip.pos)
+        }
+      }
       for (const effect of transaction.effects) {
         if (effect.is(setTooltip)) {
           tooltip = effect.value
