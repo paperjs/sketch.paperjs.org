@@ -1,4 +1,5 @@
 import '../assets/css/style.scss'
+import { EditorView } from '@codemirror/view'
 import { createEditor } from './editor/index.js'
 import {
   versions,
@@ -13,6 +14,8 @@ import { createTools, createToolButtons } from './tools.js'
 
 // The globals of the scripts that index.html loads:
 const { $, Palette } = window
+// The console of the browser, which the one of the sketch replaces:
+const browserConsole = window.console
 
 let script = {
   name: 'Sketch',
@@ -171,6 +174,11 @@ function createSketch(element) {
     breakpoints: script.breakpoints,
     declarations: getDeclarationsUrl(paperVersion),
     keys: { 'Mod-e': runCode },
+    // Keep the editor's own errors out of the console of the sketch, where
+    // CodeMirror would report them through window.onerror:
+    extensions: EditorView.exceptionSink.of(error => {
+      browserConsole.error(error)
+    }),
 
     onChange(code) {
       script.code = code
