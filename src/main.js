@@ -393,6 +393,9 @@ readHash()
 
 // Set up the sketch once both Paper.js and the DOM are ready:
 const scriptElement = document.createElement('script')
+// Load Paper.js with CORS, as browsers hide the errors of the code that a
+// script of another origin runs, and report them as "Script error." instead:
+scriptElement.crossOrigin = 'anonymous'
 scriptElement.src = getScriptUrl(paperVersion)
 scriptElement.onload = () => $(setup)
 document.head.append(scriptElement)
