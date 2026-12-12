@@ -270,6 +270,7 @@ img {
 			display: block;
 			position: absolute;
 			content: '';
+			z-index: 2;
 			left: 4px;
 			top: 4px;
 			width: 10px;

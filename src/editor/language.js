@@ -6,7 +6,7 @@ import {
   showTooltip
 } from '@codemirror/view'
 import { autocompletion } from '@codemirror/autocomplete'
-import { linter, lintGutter, forceLinting } from '@codemirror/lint'
+import { linter, forceLinting } from '@codemirror/lint'
 
 // The types of CodeMirror's completions, by the kinds of TypeScript's:
 const completionTypes = {
@@ -116,7 +116,6 @@ export class Language {
           ({ effects }) => effects.some(effect => effect.is(refreshLint))
         )
       }),
-      lintGutter(),
       signatureHelp(this)
     ]
   }
