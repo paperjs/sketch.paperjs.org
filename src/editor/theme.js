@@ -2,30 +2,43 @@ import { EditorView } from '@codemirror/view'
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language'
 import { tags } from '@lezer/highlight'
 
-// The colors of the Bootstrap theme that Sketch used with Ace.
+// The colors of the Lehni Syntax Light theme for VS Code.
 const highlightStyle = HighlightStyle.define([
-  { tag: [tags.keyword, tags.definitionKeyword], color: '#ff7800' },
-  { tag: [tags.number, tags.bool, tags.null, tags.atom], color: '#3b5bb5' },
-  { tag: [tags.string, tags.regexp], color: '#409b1c' },
-  { tag: tags.comment, color: '#8c868f' },
+  { tag: tags.keyword, color: '#fa8d3e' },
+  { tag: tags.operator, color: '#ed9366' },
+  { tag: [tags.number, tags.bool, tags.null, tags.atom], color: '#ff9940' },
+  { tag: tags.string, color: '#86b300' },
+  { tag: [tags.regexp, tags.escape], color: '#4cbf99' },
+  { tag: tags.comment, color: '#abb0b6', fontStyle: 'italic' },
+  { tag: tags.derefOperator, color: '#ed9366' },
+  { tag: tags.local(tags.variableName), color: '#a37acc' },
   {
     tag: [
       tags.function(tags.variableName),
       tags.function(tags.propertyName),
-      tags.definition(tags.variableName)
+      tags.function(tags.definition(tags.variableName)),
+      tags.className
     ],
-    color: '#0000a2'
+    color: '#f2ae49'
   },
-  { tag: tags.className, color: '#3b5bb5' },
-  { tag: tags.invalid, color: '#990000' }
+  { tag: tags.typeName, color: '#399ee6' },
+  { tag: tags.self, color: '#55b4d4', fontStyle: 'italic' },
+  { tag: tags.separator, color: '#6c7680b3' },
+  { tag: tags.invalid, color: '#f51818' }
 ])
+
+// The chevron of lines that can be folded, pointing down:
+const chevron = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8">' +
+  '<path d="M1 2.5l3 3 3-3" fill="none" stroke="#000" stroke-width=".8"/></svg>'
+)}`
 
 export const theme = [
   syntaxHighlighting(highlightStyle),
   EditorView.theme({
     '&': {
       height: '100%',
-      color: '#000',
+      color: '#6c7680',
       backgroundColor: '#fff'
     },
     '&.cm-focused': {
@@ -36,15 +49,68 @@ export const theme = [
       lineHeight: 'inherit'
     },
     '.cm-gutters': {
-      color: '#333',
-      backgroundColor: '#e8e8e8',
-      borderRight: '1px solid #999'
+      color: '#a0a0a0',
+      backgroundColor: '#fff',
+      borderRight: '1px solid #ddd'
     },
-    '.cm-activeLine, .cm-activeLineGutter': {
-      backgroundColor: 'rgba(239, 252, 166, 0.56)'
+    // Show warnings and errors where the breakpoints are, below them, and
+    // let clicks through to the line numbers:
+    '.cm-gutter-lint': {
+      position: 'relative',
+      zIndex: 1,
+      width: '18px',
+      marginRight: '-18px',
+      pointerEvents: 'none'
+    },
+    '.cm-gutter-lint .cm-gutterElement': {
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: 0
+    },
+    '.cm-gutter-lint .cm-lint-marker': {
+      width: '12px',
+      height: '12px'
+    },
+    '.cm-foldGutter .cm-gutterElement': {
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'flex-end',
+      width: '21px',
+      paddingRight: '5px',
+      color: '#666',
+      cursor: 'pointer'
+    },
+    '.cm-foldGutter .cm-gutterElement:hover': {
+      color: '#000'
+    },
+    '.cm-foldGutter span': {
+      flex: 'none',
+      width: '10px',
+      height: '10px',
+      backgroundColor: 'currentColor',
+      mask: `url('${chevron}') center / contain no-repeat`
+    },
+    '.cm-foldGutter .cm-fold-closed': {
+      transform: 'rotate(-90deg)'
+    },
+    '.cm-foldPlaceholder': {
+      margin: '0 3px',
+      padding: '0 4px',
+      color: '#666',
+      backgroundColor: '#e8e8e8',
+      border: 'none',
+      borderRadius: '3px'
+    },
+    '.cm-activeLine': {
+      backgroundColor: '#f5f5f5'
+    },
+    '.cm-activeLineGutter': {
+      color: '#333',
+      backgroundColor: '#f5f5f5'
     },
     '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground': {
-      backgroundColor: '#e3fc8d'
+      backgroundColor: 'Highlight'
     },
     '.cm-selectionBackground': {
       backgroundColor: '#eee'
@@ -58,9 +124,10 @@ export const theme = [
     },
     '.cm-selectionMatch': {
       backgroundColor: 'transparent',
-      outline: '1px solid #e3fc8d'
+      outline: '1px solid Highlight'
     },
     '.cm-tooltip': {
+      color: '#333',
       maxWidth: '480px',
       border: '1px solid #c4c4c4',
       borderRadius: '4px',
@@ -87,7 +154,7 @@ export const theme = [
     },
     '.cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected]': {
       color: 'inherit',
-      backgroundColor: '#e3fc8d'
+      backgroundColor: 'Highlight'
     },
     '.cm-completionIcon': {
       width: '1.2em',
@@ -135,7 +202,7 @@ export const theme = [
       cursor: 'default'
     },
     '.cm-tooltip-signatures b': {
-      color: '#0000a2'
+      color: '#399ee6'
     },
     '.cm-tooltip-signatures p': {
       marginTop: '6px',

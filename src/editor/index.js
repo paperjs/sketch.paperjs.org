@@ -17,6 +17,8 @@ import {
   LanguageSupport,
   bracketMatching,
   delimitedIndent,
+  foldGutter,
+  foldKeymap,
   indentNodeProp,
   indentOnInput,
   indentUnit
@@ -26,6 +28,8 @@ import {
   closeBrackets,
   closeBracketsKeymap
 } from '@codemirror/autocomplete'
+import { lintGutter } from '@codemirror/lint'
+import { styleTags, tags } from '@lezer/highlight'
 import { highlightSelectionMatches, searchKeymap } from '@codemirror/search'
 import { javascript, javascriptLanguage } from '@codemirror/lang-javascript'
 import { breakpoints as breakpointGutter } from './breakpoints.js'
@@ -60,7 +64,18 @@ export function createEditor(parent, {
     parent,
     doc: code,
     extensions: [
+      // The gutters, from left to right:
+      lintGutter(),
       breakpointGutter(breakpoints, lines => onBreakpointsChange?.(lines)),
+      foldGutter({
+        // Chevrons drawn by the theme, in place of CodeMirror's two
+        // characters, which sit at different heights:
+        markerDOM(isOpen) {
+          const marker = document.createElement('span')
+          marker.className = isOpen ? 'cm-fold-open' : 'cm-fold-closed'
+          return marker
+        }
+      }),
       highlightActiveLineGutter(),
       highlightSpecialChars(),
       history(),
@@ -88,6 +103,7 @@ export function createEditor(parent, {
         ...defaultKeymap,
         ...historyKeymap,
         ...searchKeymap,
+        ...foldKeymap,
         // Tab accepts the selected completion, and indents otherwise:
         { key: 'Tab', run: acceptCompletion },
         indentWithTab
@@ -169,6 +185,10 @@ const javascriptSupport = new LanguageSupport(
           closing: '}',
           align: false
         })
+      }),
+      // Tell parameters apart from other variables, for the theme:
+      styleTags({
+        'ParamList/VariableDefinition': tags.local(tags.variableName)
       })
     ]
   }),
