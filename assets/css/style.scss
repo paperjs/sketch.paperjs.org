@@ -260,27 +260,6 @@ img {
 		left: 0;
 	}
 
-	.cm-lineNumbers .cm-gutterElement {
-		// Enough space for breakpoints:
-		padding-left: 18px;
-		position: relative;
-		cursor: default;
-
-		&.cm-breakpoint:before {
-			display: block;
-			position: absolute;
-			content: '';
-			z-index: 2;
-			left: 4px;
-			top: 4px;
-			width: 10px;
-			height: 10px;
-			border-radius: 5px;
-			background: #f30;
-			box-shadow: 0 0 1px rgba(0, 0, 0, 0.5);
-		}
-	}
-
 	// Fonts
 
 	.editor,
