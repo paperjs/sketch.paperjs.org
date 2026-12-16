@@ -16,7 +16,7 @@
     "fflate": "^0.8.4",
     "jquery": "^2.2.4",
     "palette.js": "^0.0.5",
-    "paperscript-editor": "github:paperjs/paperscript-editor#b9608f3"
+    "paperscript-editor": "^0.1.0"
   },
   "type": "module",
   "devDependencies": {
