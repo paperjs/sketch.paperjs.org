@@ -1,6 +1,6 @@
 import '../assets/css/style.scss'
 import { EditorView } from '@codemirror/view'
-import { createEditor } from './editor/index.js'
+import { createEditor } from 'paperscript-editor'
 import {
   versions,
   defaultVersion,
