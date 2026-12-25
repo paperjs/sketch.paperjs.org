@@ -2,6 +2,7 @@
 
 export const versions = [
   'prebuilt',
+  '1.0.0-rc.9',
   '1.0.0-rc.8',
   '1.0.0-rc.7',
   '1.0.0-rc.6',
